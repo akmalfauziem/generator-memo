@@ -872,24 +872,24 @@
                 pembukaText = document.getElementById('inputJadwalIntro').value;
                 let tableRows = dataTabelJadwal.map((r, i) => `
                     <tr class="border-b border-black text-center">
-                        <td class="border-r border-black p-1.5">${i + 1}</td>
-                        <td class="border-r border-black p-1.5 text-left font-medium">${r.nama}</td>
-                        <td class="border-r border-black p-1.5">${r.nik}</td>
-                        <td class="border-r border-black p-1.5">${r.lama}</td>
-                        <td class="border-r border-black p-1.5">${r.baru}</td>
-                        <td class="p-1.5">${r.effective}</td>
+                        <td class="border-r border-black p-1">${i + 1}</td>
+                        <td class="border-r border-black p-1 text-left font-medium">${r.nama}</td>
+                        <td class="border-r border-black p-1">${r.nik}</td>
+                        <td class="border-r border-black p-1">${r.lama}</td>
+                        <td class="border-r border-black p-1">${r.baru}</td>
+                        <td class="p-1">${r.effective}</td>
                     </tr>
                 `).join('');
                 contentHtml = `
                     <table class="w-full border-2 border-black text-xs my-4">
                         <thead>
                             <tr class="border-b-2 border-black bg-slate-100 font-bold text-center">
-                                <th class="border-r border-black p-1.5 w-7">No</th>
-                                <th class="border-r border-black p-1.5">Nama Karyawan</th>
-                                <th class="border-r border-black p-1.5 w-16">Nik</th>
-                                <th class="border-r border-black p-1.5">Jadwal Kerja Lama</th>
-                                <th class="border-r border-black p-1.5">Jadwal Kerja Baru</th>
-                                <th class="p-1.5 w-20">Effective</th>
+                                <th class="border-r border-black p-1 w-7">No</th>
+                                <th class="border-r border-black p-1">Nama Karyawan</th>
+                                <th class="border-r border-black p-1 w-16">Nik</th>
+                                <th class="border-r border-black p-1">Jadwal Kerja Lama</th>
+                                <th class="border-r border-black p-1">Jadwal Kerja Baru</th>
+                                <th class="p-1 w-20">Effective</th>
                             </tr>
                         </thead>
                         <tbody>${tableRows}</tbody>
