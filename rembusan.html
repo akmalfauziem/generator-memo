@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rembus AM (Entertainment Internal) - KIA-WT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .page-a4-landscape {
+            width: 297mm;
+            min-height: 210mm;
+            padding: 15mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            box-sizing: border-box;
+            display: block;
+            color: #000;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-area {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            .page-a4-landscape {
+                width: 297mm !important;
+                height: 210mm !important;
+                padding: 15mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden bg-slate-100 text-slate-800">
+
+    <!-- NAVBAR -->
+    <header class="no-print bg-slate-900 text-white flex-none z-20 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    ← <span>Dashboard</span>
+                </a>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight">Rembus AM (Entertainment Internal)</h1>
+                    <p class="text-[11px] text-slate-400">PT. Keramika Indonesia Assosiasi • Format A4 Landscape</p>
+                </div>
+            </div>
+
+            <span id="badgeMode" class="bg-blue-950 border border-blue-700 text-blue-300 px-3 py-1 rounded-full text-[11px] font-semibold">
+                Mode: Dokumen Baru
+            </span>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 overflow-hidden flex flex-col md:flex-row">
+
+        <!-- KOLOM KIRI: FORM INPUT -->
+        <div class="no-print w-full md:w-1/2 lg:w-5/12 h-full bg-white border-r border-slate-200 flex flex-col shadow-xl z-10">
+            <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Form Rembus AM</h2>
+                <span class="text-[11px] text-slate-500 font-medium">Otomatis Sync ke Preview</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div id="toast" class="hidden p-3 bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs rounded-xl flex items-center justify-between">
+                    <span id="toastMsg">✓ Berhasil disimpan!</span>
+                    <button onclick="hideToast()" class="text-emerald-800 font-bold ml-2">✕</button>
+                </div>
+
+                <!-- Data Rembus AM -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Data Rembus AM (Entertainment)</h3>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-700 mb-1">Nama Perusahaan Header</label>
+                        <input type="text" id="amCompanyName" value="PT. Keramika Indonesia Assosiasi" class="w-full text-xs p-2 border rounded-lg">
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-xs font-semibold text-slate-700">Daftar Entertainment</span>
+                        <button type="button" onclick="addAmRow()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-medium">+ Baris Ent</button>
+                    </div>
+                    <div id="amRowsContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Penandatangan -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Penandatangan Rembus AM</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Prepared by (Kiri)</label>
+                            <select id="amPreparedBy" class="w-full text-xs p-2 border rounded-lg bg-white">
+                                <option value="Ibrohim Aji">Ibrohim Aji</option>
+                                <option value="Adih Hidayat">Adih Hidayat</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Approved by (Kanan)</label>
+                            <select id="amApprovedBy" class="w-full text-xs p-2 border rounded-lg bg-white">
+                                <option value="Gunarso">Gunarso</option>
+                                <option value="Kairawee Teetuan">Kairawee Teetuan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Tombol Aksi -->
+            <div class="p-3.5 border-t border-slate-200 bg-slate-100 flex gap-2.5">
+                <button id="btnSave" onclick="saveRembusAm()" class="flex-1 py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                    <span>💾</span> Simpan Dokumen
+                </button>
+                <button id="btnPrint" onclick="window.print()" class="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                    <span>🖨️</span> Cetak / PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: PREVIEW A4 LANDSCAPE -->
+        <div class="print-area w-full md:w-1/2 lg:w-7/12 h-full overflow-y-auto p-4 md:p-8 flex justify-center items-start bg-slate-300/80">
+            <div id="paperContainer" class="page-a4-landscape text-black leading-relaxed font-sans text-sm border border-slate-300 flex flex-col justify-between">
+                <div id="previewContainerContent" class="flex-1"></div>
+                <div id="previewFooterNote" class="mt-8 pt-2 text-[10px] text-slate-600 border-t border-slate-300"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="supabase-config.js"></script>
+    <script>
+        let dataRembusAm = [
+            {
+                tanggal: "30 September 2026",
+                tempat: "PT. KIA",
+                alamat: "Jl. Surya Lestari Kav. 1&2 Kawasan Industri Surya Cipta Ciampel, Karawang",
+                jenis: "AM di area Press WT",
+                jumlah: 81854,
+                karyawan: "IBROHIM AJI, TRIANA E, HERI N, DAN TEAM PRESS",
+                dept: "PRESS WT",
+                tujuan: "Agar karyawan lebih semangat dalam kegiatan perawatan mesin & kegiatan 5R rutin"
+            }
+        ];
+        let editRecordId = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderAmFormInputs();
+
+            ['amCompanyName', 'amPreparedBy', 'amApprovedBy'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', renderPreview);
+            });
+
+            const idParam = getEditIdFromUrl();
+            if (idParam && supabaseClient) {
+                await loadRecordFromSupabase(idParam);
+            }
+
+            renderPreview();
+        });
+
+        function renderAmFormInputs() {
+            const container = document.getElementById('amRowsContainer');
+            container.innerHTML = "";
+            dataRembusAm.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-2.5 bg-white rounded-lg border text-xs space-y-1.5";
+                div.innerHTML = `
+                    <div class="flex justify-between font-semibold text-slate-500 border-b pb-1">
+                        <span>Ent #${idx + 1}</span>
+                        ${dataRembusAm.length > 1 ? `<button type="button" onclick="removeAmRow(${idx})" class="text-red-500 hover:underline">Hapus</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" placeholder="Tanggal" value="${item.tanggal}" oninput="dataRembusAm[${idx}].tanggal=this.value; renderPreview();" class="p-1.5 border rounded">
+                        <input type="text" placeholder="Nama Tempat" value="${item.tempat}" oninput="dataRembusAm[${idx}].tempat=this.value; renderPreview();" class="p-1.5 border rounded">
+                    </div>
+                    <input type="text" placeholder="Alamat Entertainment" value="${item.alamat}" oninput="dataRembusAm[${idx}].alamat=this.value; renderPreview();" class="w-full p-1.5 border rounded">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" placeholder="Jenis Entertainment" value="${item.jenis}" oninput="dataRembusAm[${idx}].jenis=this.value; renderPreview();" class="p-1.5 border rounded">
+                        <input type="number" placeholder="Jumlah Rp" value="${item.jumlah}" oninput="dataRembusAm[${idx}].jumlah=Number(this.value); renderPreview();" class="p-1.5 border rounded">
+                    </div>
+                    <input type="text" placeholder="Nama Karyawan" value="${item.karyawan}" oninput="dataRembusAm[${idx}].karyawan=this.value; renderPreview();" class="w-full p-1.5 border rounded">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" placeholder="Department" value="${item.dept}" oninput="dataRembusAm[${idx}].dept=this.value; renderPreview();" class="p-1.5 border rounded">
+                        <input type="text" placeholder="Tujuan Entertainment" value="${item.tujuan}" oninput="dataRembusAm[${idx}].tujuan=this.value; renderPreview();" class="p-1.5 border rounded">
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addAmRow() {
+            dataRembusAm.push({ tanggal: "", tempat: "", alamat: "", jenis: "", jumlah: 0, karyawan: "", dept: "", tujuan: "" });
+            renderAmFormInputs();
+            renderPreview();
+        }
+
+        function removeAmRow(idx) {
+            dataRembusAm.splice(idx, 1);
+            renderAmFormInputs();
+            renderPreview();
+        }
+
+        async function loadRecordFromSupabase(id) {
+            const { data, error } = await supabaseClient.from('memos').select('*').eq('id', id).single();
+            if (error || !data) return;
+
+            editRecordId = data.id;
+            document.getElementById('badgeMode').textContent = `Mode: Edit #${data.id}`;
+            if (data.kepada) document.getElementById('amCompanyName').value = data.kepada;
+            if (data.dari) document.getElementById('amPreparedBy').value = data.dari;
+
+            if (Array.isArray(data.items) && data.items.length > 0) {
+                dataRembusAm = data.items;
+                renderAmFormInputs();
+            }
+        }
+
+        function formatNominalRpCell(nominal) {
+            return `
+                <div class="flex justify-between items-center w-full font-medium tabular-nums">
+                    <span>Rp</span>
+                    <span>${Number(nominal || 0).toLocaleString('id-ID')}</span>
+                </div>
+            `;
+        }
+
+        function renderPreview() {
+            const compName = document.getElementById('amCompanyName').value;
+            const prepBy = document.getElementById('amPreparedBy').value;
+            const apprBy = document.getElementById('amApprovedBy').value;
+
+            let totalRp = 0;
+            const rowsHtml = dataRembusAm.map((item, i) => {
+                totalRp += Number(item.jumlah || 0);
+                return `
+                    <tr class="border-b border-black text-center text-xs">
+                        <td class="border-r border-black p-1.5 whitespace-nowrap">${i + 1}</td>
+                        <td class="border-r border-black p-1.5 whitespace-nowrap">${item.tanggal}</td>
+                        <td class="border-r border-black p-1.5 text-left">${item.tempat}</td>
+                        <td class="border-r border-black p-1.5 text-left">${item.alamat}</td>
+                        <td class="border-r border-black p-1.5 text-left">${item.jenis}</td>
+                        <td class="border-r border-black p-1.5 whitespace-nowrap">${formatNominalRpCell(item.jumlah)}</td>
+                        <td class="border-r border-black p-1.5 text-left uppercase">${item.karyawan}</td>
+                        <td class="border-r border-black p-1.5 whitespace-nowrap">${item.dept}</td>
+                        <td class="p-1.5 text-left">${item.tujuan}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('previewContainerContent').innerHTML = `
+                <div>
+                    <div class="text-xs font-bold text-black mb-1">${compName}</div>
+                    <div class="text-xs font-bold text-black mb-1">Daftar Nominatif Biaya Entertainment Internal</div>
+                    <div class="text-[11px] text-slate-700 italic mb-4">(Entertainment list and similiarty)</div>
+
+                    <table class="w-full border-2 border-black text-[11px] my-2 table-auto">
+                        <thead>
+                            <tr class="bg-slate-200 border-b-2 border-black text-center font-bold">
+                                <th rowspan="2" class="border-r border-black p-1 w-8">No.</th>
+                                <th colspan="5" class="border-r border-black p-1">Pemberian Entertainment dan Sejenisnya</th>
+                                <th colspan="2" class="border-r border-black p-1">Employe</th>
+                                <th rowspan="2" class="p-1">Tujuan Entertainment<br>(Purpose of Entertainment)</th>
+                            </tr>
+                            <tr class="bg-slate-200 border-b-2 border-black text-center font-bold text-[10px]">
+                                <th class="border-r border-black p-1 whitespace-nowrap">Tanggal (Date)</th>
+                                <th class="border-r border-black p-1">Nama Tempat<br>(Entertaiment Venue)</th>
+                                <th class="border-r border-black p-1">Alamat Entertainment<br>(Address of entertainment)</th>
+                                <th class="border-r border-black p-1">Jenis Entertainment<br>(Kind of entertainment)</th>
+                                <th class="border-r border-black p-1 whitespace-nowrap min-w-[110px]">Jumlah Rp<br>(Amount)</th>
+                                <th class="border-r border-black p-1">Nama Karyawan<br>(Employe Name)</th>
+                                <th class="border-r border-black p-1">Department</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr class="border-t-2 border-black font-bold text-xs">
+                                <td colspan="5" class="border-r border-black p-1.5 text-left">TOTAL</td>
+                                <td class="border-r border-black p-1.5 whitespace-nowrap">${formatNominalRpCell(totalRp)}</td>
+                                <td colspan="3" class="p-1.5"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-20 pt-6">
+                    <div class="grid grid-cols-2 text-center text-xs">
+                        <div>
+                            <p class="mb-24 font-medium">Prepared by,</p>
+                            <p class="font-bold underline uppercase">${prepBy}</p>
+                        </div>
+                        <div>
+                            <p class="mb-24 font-medium">Approved by,</p>
+                            <p class="font-bold underline uppercase">${apprBy}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function saveRembusAm() {
+            if (!supabaseClient) {
+                alert("Koneksi Supabase belum siap.");
+                return;
+            }
+
+            const payload = {
+                no_memo: editRecordId ? undefined : 'REM-AM-' + Date.now().toString().slice(-6),
+                tanggal: new Date().toISOString().split('T')[0],
+                kepada: document.getElementById('amCompanyName').value,
+                dari: document.getElementById('amPreparedBy').value,
+                perihal: 'Daftar Nominatif Biaya Entertainment Internal (AM)',
+                jenis_perihal: 'rembus_am',
+                status: 'Memo Selesai',
+                items: dataRembusAm
+            };
+
+            if (payload.no_memo === undefined) delete payload.no_memo;
+
+            let res;
+            if (editRecordId) {
+                res = await supabaseClient.from('memos').update(payload).eq('id', editRecordId);
+            } else {
+                payload.created_at = new Date().toISOString();
+                res = await supabaseClient.from('memos').insert([payload]).select();
+                if (!res.error && res.data && res.data[0]) {
+                    editRecordId = res.data[0].id;
+                    document.getElementById('badgeMode').textContent = `Mode: Edit #${editRecordId}`;
+                }
+            }
+
+            if (res.error) {
+                alert("Gagal simpan ke Supabase: " + res.error.message);
+            } else {
+                showToast("✓ Rembus AM berhasil disimpan ke Supabase!");
+            }
+        }
+    </script>
+</body>
+
+</html>

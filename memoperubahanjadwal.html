@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memo Pembayaran Kekurangan Gaji - KIA-WT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .page-a4 {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            box-sizing: border-box;
+            display: block;
+            color: #000;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-area {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            .page-a4 {
+                width: 210mm !important;
+                height: 297mm !important;
+                padding: 20mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden bg-slate-100 text-slate-800">
+
+    <!-- NAVBAR -->
+    <header class="no-print bg-slate-900 text-white flex-none z-20 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                    ← <span>Dashboard</span>
+                </a>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight">Memo Pembayaran Kekurangan Gaji</h1>
+                    <p class="text-[11px] text-slate-400">PT. Keramika Indonesia Assosiasi • Format A4 Portrait</p>
+                </div>
+            </div>
+
+            <span id="badgeMode" class="bg-blue-950 border border-blue-700 text-blue-300 px-3 py-1 rounded-full text-[11px] font-semibold">
+                Mode: Dokumen Baru
+            </span>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 overflow-hidden flex flex-col md:flex-row">
+
+        <!-- KOLOM KIRI: FORM INPUT -->
+        <div class="no-print w-full md:w-1/2 lg:w-5/12 h-full bg-white border-r border-slate-200 flex flex-col shadow-xl z-10">
+            <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">Form Kekurangan Gaji</h2>
+                <span class="text-[11px] text-slate-500 font-medium">Otomatis Sync ke Preview</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div id="toast" class="hidden p-3 bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs rounded-xl flex items-center justify-between">
+                    <span id="toastMsg">✓ Berhasil disimpan!</span>
+                    <button onclick="hideToast()" class="text-emerald-800 font-bold ml-2">✕</button>
+                </div>
+
+                <!-- Informasi Surat -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Informasi Surat Memorandum</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Nomor Memo</label>
+                            <input type="text" id="inputNo" class="w-full text-xs p-2 border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Tanggal</label>
+                            <input type="date" id="inputTanggal" class="w-full text-xs p-2 border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Kepada (To)</label>
+                            <input type="text" id="inputKepada" value="PGA Mgr. (Bp. Eko R.)" class="w-full text-xs p-2 border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-700 mb-1">Dari (From)</label>
+                            <select id="inputDari" class="w-full text-xs p-2 border border-slate-300 rounded-lg bg-white">
+                                <option value="SI. Plant KIA-WT">SI. Plant KIA-WT</option>
+                                <option value="Manager Plant KIA-WT">Manager Plant KIA-WT</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail & Daftar Karyawan -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Detail Kekurangan Gaji</h3>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-700 mb-1">Kalimat Pengantar</label>
+                        <textarea id="inputGajiIntro" rows="2" class="w-full text-xs p-2 border border-slate-300 rounded-lg">Bersama ini kami informasikan bahwa karyawan tersebut di bawah ini ada yang belum mendapatkan Kekurangan Gaji dengan rincian sebagai berikut :</textarea>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-xs font-semibold">Daftar Karyawan</span>
+                        <button type="button" id="btnAddRowGaji" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-medium">+ Baris</button>
+                    </div>
+                    <div id="tableInputsContainerGaji" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Penandatangan -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Penandatangan Memorandum</h3>
+                    <div id="ttdSelectorsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Footer Tombol Aksi -->
+            <div class="p-3.5 border-t border-slate-200 bg-slate-100 flex gap-2.5">
+                <button id="btnSave" onclick="saveMemoGaji()" class="flex-1 py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                    <span>💾</span> Simpan Dokumen
+                </button>
+                <button id="btnPrint" onclick="window.print()" class="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow transition flex items-center justify-center gap-1.5">
+                    <span>🖨️</span> Cetak / PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: PREVIEW A4 -->
+        <div class="print-area w-full md:w-1/2 lg:w-7/12 h-full overflow-y-auto p-4 md:p-8 flex justify-center items-start bg-slate-300/80">
+            <div id="paperContainer" class="page-a4 text-black leading-relaxed font-sans text-sm border border-slate-300 flex flex-col justify-between">
+                <div id="previewContainerContent" class="flex-1"></div>
+                <div id="previewFooterNote" class="mt-8 pt-2 text-[10px] text-slate-600 border-t border-slate-300"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="supabase-config.js"></script>
+    <script>
+        let dataTabelGaji = [
+            { nama: "Fitrah Aulia Rachman", nik: "220404", bagian: "Spv. Shift / Korlap", keterangan: "SPLO 07 SEPTEMBER 2026 - 13 September 2026" }
+        ];
+        const ttdConfigs = [
+            { label: "1. Dibuat Oleh", default: "Adih Hidayat" },
+            { label: "2. Mengetahui", default: "Ibrohim Aji" },
+            { label: "3. Menyetujui", default: "Kairawee Teetuan" }
+        ];
+        const ttdHeaders = ["Dibuat Oleh,", "Mengetahui,", "Menyetujui,"];
+        let editRecordId = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const today = new Date();
+            document.getElementById('inputNo').value = generateNomorMemoOtomatis();
+            document.getElementById('inputTanggal').valueAsDate = today;
+
+            renderTtdSelectors();
+            renderFormInputs();
+
+            ['inputNo', 'inputTanggal', 'inputKepada', 'inputDari', 'inputGajiIntro'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', renderPreview);
+            });
+
+            document.getElementById('btnAddRowGaji').addEventListener('click', () => {
+                dataTabelGaji.push({ nama: "", nik: "", bagian: "", keterangan: "" });
+                renderFormInputs();
+                renderPreview();
+            });
+
+            const idParam = getEditIdFromUrl();
+            if (idParam && supabaseClient) {
+                await loadRecordFromSupabase(idParam);
+            }
+
+            renderPreview();
+        });
+
+        function renderTtdSelectors() {
+            const container = document.getElementById('ttdSelectorsContainer');
+            container.innerHTML = "";
+            ttdConfigs.forEach((cfg, idx) => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label class="block text-[11px] font-medium text-slate-700 mb-1">${cfg.label}</label>
+                    <select id="ttdSel_${idx}" class="w-full text-xs p-2 border rounded-lg bg-white">
+                        ${listPersonel.map(p => `<option value="${p.nama}" ${p.nama === cfg.default ? 'selected' : ''}>${p.nama}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+                document.getElementById(`ttdSel_${idx}`).addEventListener('change', renderPreview);
+            });
+        }
+
+        function renderFormInputs() {
+            const container = document.getElementById('tableInputsContainerGaji');
+            container.innerHTML = "";
+            dataTabelGaji.forEach((row, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-2.5 bg-white rounded-lg border text-xs space-y-1.5";
+                div.innerHTML = `
+                    <div class="flex justify-between font-semibold text-slate-500 border-b pb-1">
+                        <span>Karyawan #${idx + 1}</span>
+                        ${dataTabelGaji.length > 1 ? `<button type="button" onclick="removeRowGaji(${idx})" class="text-red-500 hover:underline">Hapus</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" placeholder="Nama Karyawan" value="${row.nama}" oninput="dataTabelGaji[${idx}].nama=this.value; renderPreview();" class="p-1.5 border rounded">
+                        <input type="text" placeholder="NIK" value="${row.nik}" oninput="dataTabelGaji[${idx}].nik=this.value; renderPreview();" class="p-1.5 border rounded">
+                    </div>
+                    <input type="text" placeholder="Bagian" value="${row.bagian}" oninput="dataTabelGaji[${idx}].bagian=this.value; renderPreview();" class="w-full p-1.5 border rounded">
+                    <input type="text" placeholder="Keterangan / Yang belum terbayar" value="${row.keterangan}" oninput="dataTabelGaji[${idx}].keterangan=this.value; renderPreview();" class="w-full p-1.5 border rounded">
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removeRowGaji(idx) {
+            dataTabelGaji.splice(idx, 1);
+            renderFormInputs();
+            renderPreview();
+        }
+
+        async function loadRecordFromSupabase(id) {
+            const { data, error } = await supabaseClient.from('memos').select('*').eq('id', id).single();
+            if (error || !data) return;
+
+            editRecordId = data.id;
+            document.getElementById('badgeMode').textContent = `Mode: Edit #${data.id}`;
+            document.getElementById('inputNo').value = data.no_memo || "";
+            if (data.tanggal) document.getElementById('inputTanggal').value = data.tanggal;
+            if (data.kepada) document.getElementById('inputKepada').value = data.kepada;
+            if (data.dari) document.getElementById('inputDari').value = data.dari;
+
+            if (Array.isArray(data.items) && data.items.length > 0) {
+                dataTabelGaji = data.items;
+                renderFormInputs();
+            }
+        }
+
+        function renderPreview() {
+            const noVal = document.getElementById('inputNo').value;
+            const tglVal = formatTanggalIndo(document.getElementById('inputTanggal').value);
+            const kpdVal = document.getElementById('inputKepada').value;
+            const dariVal = document.getElementById('inputDari').value;
+            const pembukaText = document.getElementById('inputGajiIntro').value;
+
+            const tableRows = dataTabelGaji.map((r, i) => `
+                <tr class="border-b border-black text-center">
+                    <td class="border-r border-black p-2">${i + 1}</td>
+                    <td class="border-r border-black p-2 text-left font-medium">${r.nama}</td>
+                    <td class="border-r border-black p-2">${r.nik}</td>
+                    <td class="border-r border-black p-2 text-left">${r.bagian}</td>
+                    <td class="p-2 text-left">${r.keterangan}</td>
+                </tr>
+            `).join('');
+
+            let ttdColsHtml = "";
+            for (let i = 0; i < 3; i++) {
+                const selEl = document.getElementById(`ttdSel_${i}`);
+                const selectedNama = selEl ? selEl.value : listPersonel[0].nama;
+                const foundPersonel = listPersonel.find(p => p.nama === selectedNama) || { nama: selectedNama, jabatan: "" };
+                ttdColsHtml += `
+                    <div class="flex flex-col justify-between h-48">
+                        <p class="font-medium">${ttdHeaders[i] || ""}</p>
+                        <div>
+                            <p class="font-bold underline uppercase">${foundPersonel.nama}</p>
+                            <p class="text-xs mt-0.5">${foundPersonel.jabatan}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('previewContainerContent').innerHTML = `
+                <div>
+                    <div class="text-center mb-6">
+                        <h1 class="text-2xl font-bold tracking-widest text-black uppercase underline decoration-2 underline-offset-4">MEMORANDUM</h1>
+                    </div>
+                    <div class="border-t-2 border-b-2 border-black py-2.5 my-3 space-y-1.5 text-xs md:text-sm">
+                        <div class="flex justify-between items-start">
+                            <div class="flex w-2/3"><span class="w-16 font-semibold">No</span><span class="mr-2">:</span><span class="font-medium">${noVal}</span></div>
+                            <div class="flex w-1/3 justify-end"><span class="font-semibold mr-2">Tanggal :</span><span>${tglVal}</span></div>
+                        </div>
+                        <div class="flex"><span class="w-16 font-semibold">Kepada</span><span class="mr-2">:</span><span>${kpdVal}</span></div>
+                        <div class="flex"><span class="w-16 font-semibold">Dari</span><span class="mr-2">:</span><span>${dariVal}</span></div>
+                        <div class="flex"><span class="w-16 font-semibold">Perihal</span><span class="mr-2">:</span><span class="font-bold underline">Pembayaran Kekurangan Gaji</span></div>
+                    </div>
+                    <div class="w-full h-1 bg-black mb-5"></div>
+                    <div class="space-y-4 text-justify px-1">
+                        <p class="font-medium">Dengan Hormat,</p>
+                        <p class="leading-relaxed">${pembukaText}</p>
+                        <div class="my-4">
+                            <table class="w-full border-2 border-black text-xs">
+                                <thead>
+                                    <tr class="border-b-2 border-black bg-slate-100 font-bold text-center">
+                                        <th class="border-r border-black p-2 w-8">No</th>
+                                        <th class="border-r border-black p-2">Nama Karyawan</th>
+                                        <th class="border-r border-black p-2 w-20">Nik</th>
+                                        <th class="border-r border-black p-2">Bagian</th>
+                                        <th class="p-2">Yang belum terbayar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${tableRows}</tbody>
+                            </table>
+                            <div class="text-xs font-medium mt-2">Note :</div>
+                        </div>
+                        <p class="leading-relaxed">Sehubungan dengan hal tersebut mohon Kekurangan Gaji Personil tersebut di atas dibayarkan di penggajian Bulan Berikutnya.<br><br>Demikian atas perhatiannya dan kerjasamanya kami sampaikan, terima kasih.</p>
+                    </div>
+                </div>
+                <div class="mt-16 pt-4">
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs md:text-sm">${ttdColsHtml}</div>
+                </div>
+            `;
+        }
+
+        async function saveMemoGaji() {
+            if (!supabaseClient) {
+                alert("Koneksi Supabase belum siap.");
+                return;
+            }
+
+            const noMemoVal = document.getElementById('inputNo').value;
+            const payload = {
+                no_memo: noMemoVal,
+                tanggal: document.getElementById('inputTanggal').value,
+                kepada: document.getElementById('inputKepada').value,
+                dari: document.getElementById('inputDari').value,
+                perihal: "Pembayaran Kekurangan Gaji",
+                jenis_perihal: 'gaji',
+                status: 'Belum Selesai',
+                items: dataTabelGaji
+            };
+
+            let res;
+            if (editRecordId) {
+                res = await supabaseClient.from('memos').update(payload).eq('id', editRecordId);
+            } else {
+                payload.created_at = new Date().toISOString();
+                res = await supabaseClient.from('memos').insert([payload]).select();
+                if (!res.error) {
+                    let currentNoInt = parseInt(noMemoVal.split('/')[0].trim());
+                    if (!isNaN(currentNoInt)) {
+                        localStorage.setItem('kia_memo_counter', currentNoInt + 1);
+                    }
+                    if (res.data && res.data[0]) {
+                        editRecordId = res.data[0].id;
+                        document.getElementById('badgeMode').textContent = `Mode: Edit #${editRecordId}`;
+                    }
+                }
+            }
+
+            if (res.error) {
+                alert("Gagal simpan ke Supabase: " + res.error.message);
+            } else {
+                showToast("✓ Memo Kekurangan Gaji & rincian tabel berhasil disimpan ke Supabase!");
+            }
+        }
+    </script>
+</body>
+
+</html>
