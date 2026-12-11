@@ -70,3 +70,35 @@ function getEditIdFromUrl() {
     const params = new URLSearchParams(window.location.search);
     return params.get('id');
 }
+
+// ==================== PROTEKSI COPY-PASTE WATERMARK ====================
+document.addEventListener('copy', function (e) {
+    const selection = window.getSelection().toString();
+    if (!selection) return;
+
+    const watermark = `\n\n---
+Dokumen & Sistem dibuat oleh: Akmal Fauzie Mustaqim
+Hak Cipta Dilindungi © ${new Date().getFullYear()} - Dilarang menyalin atau memodifikasi tanpa izin pembuat asli.`;
+
+    e.preventDefault();
+    if (e.clipboardData) {
+        e.clipboardData.setData('text/plain', selection + watermark);
+    }
+});
+
+// Blokir Klik Kanan
+document.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+});
+
+// Blokir Shortcut DevTools & View Source (F12, Ctrl+U, Ctrl+Shift+I/J/C)
+document.addEventListener('keydown', function (e) {
+    if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && e.key.toUpperCase() === 'U')
+    ) {
+        e.preventDefault();
+        alert('Akses kode sumber dinonaktifkan. Sistem ini dikembangkan oleh Akmal Fauzie Mustaqim.');
+    }
+});
