@@ -27,7 +27,7 @@ const routeMap = {
     'gaji': 'memokekurangangajih.html',
     'jadwal': 'memoperubahanjadwal.html',
     'barang': 'memopermintaanbarang.html',
-    'rembus_am': 'rembusam.html',
+    'rembus_am': 'rembusan.html',
     'rembus_pulsa': 'rembuspulsa.html'
 };
 
